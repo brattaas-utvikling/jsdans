@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import ScrollToTop from "@/helpers/ScrollToTop";
@@ -25,6 +26,75 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+
+// Utskrift: én liggende A4-side (297x210 mm minus 8 mm marg = ca. 1062x733 px)
+const PRINT_SLOT_PX = 24;
+const PRINT_PAGE_WIDTH_PX = 1062;
+const PRINT_PAGE_HEIGHT_PX = 720; // litt luft under, så den aldri sklir over på side 2
+
+// Skalerer utskriften ned hvis den er for stor for én side (f.eks. hvis fredag tas med)
+const fitPrintableScheduleToPage = () => {
+  const el = document.getElementById("printable-schedule");
+  if (!el) return;
+  el.style.zoom = "";
+  el.style.width = "";
+  // Mål i en usynlig kopi med sidebredde
+  const prev = el.getAttribute("style") ?? "";
+  el.setAttribute(
+    "style",
+    `${prev};display:block;position:fixed;left:-10000px;top:0;width:${PRINT_PAGE_WIDTH_PX}px`,
+  );
+  const { scrollWidth, scrollHeight } = el;
+  el.setAttribute("style", prev);
+  const scale = Math.min(1, PRINT_PAGE_HEIGHT_PX / scrollHeight, PRINT_PAGE_WIDTH_PX / scrollWidth);
+  if (scale < 1) {
+    el.style.zoom = String(scale);
+    el.style.width = `${100 / scale}%`;
+  }
+};
+
+const resetPrintableScheduleFit = () => {
+  const el = document.getElementById("printable-schedule");
+  if (!el) return;
+  el.style.zoom = "";
+  el.style.width = "";
+};
+
+// Alder og nivå på én linje, f.eks. "8-12 år · Nybegynner".
+// Verdier som allerede står i klassenavnet (f.eks. "Barnedans 3 - 6 år") utelates.
+const LEVEL_GUIDE = [
+  { level: "Nivå 1", text: "nybegynner/litt øvet" },
+  { level: "Nivå 2", text: "øvet" },
+  { level: "Nivå 3", text: "viderekommen" },
+];
+
+// forPrint: uten dark-mode-farger, så teksten alltid er mørk på hvitt papir
+const LevelGuide = ({ className = "", forPrint = false }: { className?: string; forPrint?: boolean }) => (
+  <div
+    className={`font-montserrat text-xs text-gray-600 ${forPrint ? "" : "dark:text-gray-300"} ${className}`}
+  >
+    <ul className="flex flex-wrap justify-center gap-x-6 gap-y-1" aria-label="Forklaring av nivåer">
+      {LEVEL_GUIDE.map(({ level, text }) => (
+        <li key={level}>
+          <span className={`font-semibold text-gray-900 ${forPrint ? "" : "dark:text-white"}`}>
+            {level}
+          </span> = {text}
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+const normalizeForCompare = (value: string): string =>
+  value.toLowerCase().replace(/[\s\-–—]/g, "");
+
+const getAgeLevel = (danceClass?: { name?: string; age?: string; level?: string }): string => {
+  const name = normalizeForCompare(danceClass?.name ?? "");
+  return [danceClass?.age, danceClass?.level]
+    .map((v) => v?.trim())
+    .filter((v): v is string => !!v && !name.includes(normalizeForCompare(v)))
+    .join(" · ");
+};
 
 export default function SchedualPage() {
   const navigate = useNavigate();
@@ -53,6 +123,16 @@ export default function SchedualPage() {
   const handlePrintTimeplan = () => {
     window.print();
   };
+
+  // Gjelder også når man skriver ut med Cmd/Ctrl+P
+  useEffect(() => {
+    window.addEventListener("beforeprint", fitPrintableScheduleToPage);
+    window.addEventListener("afterprint", resetPrintableScheduleFit);
+    return () => {
+      window.removeEventListener("beforeprint", fitPrintableScheduleToPage);
+      window.removeEventListener("afterprint", resetPrintableScheduleFit);
+    };
+  }, []);
 
   const handleDownloadTimeplan = () => {
     setIsPrinting(true);
@@ -208,6 +288,12 @@ export default function SchedualPage() {
           </div>
         )}
 
+        {getAgeLevel(schedule.dance_class) && (
+          <div className="text-[10px] font-medium mb-0.5 truncate leading-tight">
+            {getAgeLevel(schedule.dance_class)}
+          </div>
+        )}
+
         {instructor && (
           <div className="text-xs opacity-80 mb-0.5 truncate leading-tight">
             {instructor}
@@ -274,8 +360,7 @@ export default function SchedualPage() {
       // special_notes i utskriften
       const printNote = getInlineSpecialNote(schedule);
 
-      // Justert høyde for print: 26px per slot
-      const heightInPx = duration * 26 + (duration - 1) * 1;
+      const heightInPx = duration * PRINT_SLOT_PX + (duration - 1) * 1;
 
       return (
         <div
@@ -295,6 +380,12 @@ export default function SchedualPage() {
           {printNote && (
             <div className="mb-0.5 inline-flex max-w-full items-center rounded-sm bg-black/10 px-1 text-[10px] font-semibold uppercase leading-tight tracking-wide">
               <span className="truncate">{printNote}</span>
+            </div>
+          )}
+
+          {getAgeLevel(schedule.dance_class) && (
+            <div className="text-[10px] font-medium mb-0.5 truncate leading-tight">
+              {getAgeLevel(schedule.dance_class)}
             </div>
           )}
 
@@ -321,9 +412,9 @@ export default function SchedualPage() {
     return (
       <div
         id="printable-schedule"
-        className="hidden print:block bg-white rounded-2xl shadow-brand-lg border border-brand-100/50 overflow-hidden"
+        className="hidden print:block bg-white border border-gray-200 overflow-hidden"
       >
-        <div className="bg-brand-50 p-4 border-b border-brand-200">
+        <div className="bg-brand-50 py-2 border-b border-brand-200">
           <h3 className="font-bebas text-lg font-semibold text-center text-gray-900">
             Urban Studios - Timeplan høst 2026
           </h3>
@@ -337,7 +428,7 @@ export default function SchedualPage() {
             }}
           >
             {/* Header row */}
-            <div className="bg-gray-100 font-montserrat font-medium text-center py-3 text-gray-700 text-xs">
+            <div className="bg-gray-100 font-montserrat font-medium text-center py-1 text-gray-700 text-xs flex items-center justify-center">
               Tid
             </div>
 
@@ -345,7 +436,7 @@ export default function SchedualPage() {
               STUDIO_ROOMS.map((room) => (
                 <div
                   key={`header-${day}-${room}`}
-                  className="bg-gray-100 font-montserrat font-medium text-center py-1.5 text-gray-700 text-xs"
+                  className="bg-gray-100 font-montserrat font-medium text-center py-1 text-gray-700 text-xs"
                 >
                   <div className="font-semibold text-xs truncate">{day}</div>
                   <div className="text-xs opacity-75 truncate">{room}</div>
@@ -356,13 +447,20 @@ export default function SchedualPage() {
             {/* Time slots - JUSTERT HØYDE */}
             {TIME_SLOTS.map((time) => (
               <React.Fragment key={`print-row-${time}`}>
-                <div className="bg-gray-50 text-xs text-center py-1.5 font-montserrat text-gray-600 flex items-center justify-center">
+                <div
+                  className="bg-gray-50 text-[11px] text-center font-montserrat text-gray-600 flex items-center justify-center"
+                  style={{ height: PRINT_SLOT_PX }}
+                >
                   {time}
                 </div>
 
                 {visibleDays.map((day) =>
                   STUDIO_ROOMS.map((room) => (
-                    <div key={`cell-${day}-${room}-${time}`} className="relative h-7 bg-white">
+                    <div
+                      key={`cell-${day}-${room}-${time}`}
+                      className="relative bg-white"
+                      style={{ height: PRINT_SLOT_PX }}
+                    >
                       {!isPrintTimeSlotOccupied(room, time, day) &&
                         renderPrintSchedule(room, time, day)}
                     </div>
@@ -372,6 +470,7 @@ export default function SchedualPage() {
             ))}
           </div>
         </div>
+        <LevelGuide forPrint className="py-2 border-t border-gray-200" />
       </div>
     );
   };
@@ -496,8 +595,8 @@ export default function SchedualPage() {
     <div className="min-h-screen bg-white dark:bg-surface-dark">
       <ScrollToTop />
 
-      {/* Hidden print component - kun synlig når man printer */}
-      <PrintableSchedule />
+      {/* Print-komponent: legges rett i <body>, så resten av siden kan fjernes helt ved utskrift */}
+      {createPortal(<PrintableSchedule />, document.body)}
 
       {/* Desktop: top bar */}
       <div className="hidden lg:block print:hidden">
@@ -553,6 +652,16 @@ export default function SchedualPage() {
             <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 font-montserrat italic">
               Trykk på en time i timeplanen for å se mer informasjon om kurset
             </p>
+            <div className="mt-5 flex justify-center">
+              <Button
+                onClick={handleDownloadTimeplan}
+                disabled={isPrinting}
+                className="min-h-[44px] rounded-full bg-brand-500 hover:bg-brand-600 px-6 font-montserrat text-sm font-medium text-white transition-colors disabled:opacity-50"
+              >
+                <Printer className="mr-2 h-4 w-4" aria-hidden="true" />
+                {isPrinting ? "Forbereder..." : "Last ned / skriv ut timeplan (PDF)"}
+              </Button>
+            </div>
           </motion.div>
         </div>
       </section>
@@ -778,31 +887,11 @@ export default function SchedualPage() {
           </motion.div>
         </div>
 
-        {/* Print button */}
+        {/* Nivåforklaring */}
         <div>
-          <div className="flex justify-center my-4">
-            <Button
-              onClick={handleDownloadTimeplan}
-              disabled={isPrinting}
-              variant="outline"
-              size="sm"
-              className="font-montserrat font-medium rounded-full border-brand-300 text-brand-600 hover:bg-brand-50 hover:text-brand-700 dark:border-brand-700 dark:text-brand-400 dark:hover:bg-brand-900/30 dark:hover:text-brand-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isPrinting ? (
-                <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-brand-600 mr-2" />
-                  Forbereder utskrift...
-                </>
-              ) : (
-                <>
-                  <Printer className="mr-2 h-4 w-4" />
-                  Skriv ut timeplan
-                </>
-              )}
-            </Button>
-          </div>
+          <LevelGuide className="mt-6" />
 
-          <div className="text-center mt-6 text-gray-500 dark:text-gray-400 font-montserrat text-xs">
+          <div className="text-center mt-4 text-gray-500 dark:text-gray-400 font-montserrat text-xs">
             Timeplanen er oppdatert 02. August 2026. Forbehold om endringer.
           </div>
         </div>

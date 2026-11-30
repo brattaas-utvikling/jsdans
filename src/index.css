@@ -148,29 +148,31 @@ body {
 /* src/styles/print.css */ /* src/styles/print.css */
 
 @media print {
-  /* Fjern browser header/footer */
+  /* Én liggende A4-side. Skaleres ned i SchedualPage hvis den blir for stor */
   @page {
-    size: landscape;
-    margin: 0.4cm;
+    size: A4 landscape;
+    margin: 8mm;
   }
 
-  /* Skjul alt */
-  body * {
-    visibility: hidden !important;
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: white !important;
   }
 
-  /* Vis KUN print-komponenten */
-  #printable-schedule,
-  #printable-schedule * {
-    visibility: visible !important;
+  /* Fjern resten av siden helt (ikke bare skjul), ellers blir det tomme sider */
+  body:has(#printable-schedule) > *:not(#printable-schedule) {
+    display: none !important;
   }
 
-  /* Posisjonering */
   #printable-schedule {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: 100% !important;
+    display: block !important;
+    position: static !important;
+    width: 100%;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   /* Behold farger */
@@ -179,35 +181,8 @@ body {
     print-color-adjust: exact !important;
   }
 
-  /* Unngå sideskift */
   .schedule-block {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
-  }
-
-  /* Lett skalering for å passe på 1 side */
-  #printable-schedule {
-    transform: scale(0.96);
-    transform-origin: top left;
-  }
-
-  /* Lett redusert cell height */
-  #printable-schedule .h-7 {
-    height: 26px !important;
-  }
-
-  /* Lett redusert padding */
-  #printable-schedule .p-4 {
-    padding: 0.75rem !important;
-  }
-
-  #printable-schedule .py-3 {
-    padding-top: 0.5rem !important;
-    padding-bottom: 0.5rem !important;
-  }
-
-  #printable-schedule .py-1\.5 {
-    padding-top: 0.25rem !important;
-    padding-bottom: 0.25rem !important;
   }
 }

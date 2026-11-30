@@ -260,54 +260,62 @@ export default function NewsArticlePage() {
         </motion.div>
       )}
 
-      {/* Hero Section with Image */}
-      <section className="relative h-[60vh] overflow-hidden">
-        <img
-          src={article.img}
-          alt={article.headlines}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent" />
-
-        {/* Back button */}
-        <div className="absolute top-8 left-8 z-10">
-          <Button
-            onClick={() => navigate("/nyheter")}
-            size="sm"
-            className="font-montserrat font-semibold rounded-md overflow-hidden
-                      bg-white/20 backdrop-blur-sm text-white border border-white/30 
-                      hover:border-white/50 transition-all duration-300 px-4 py-2"
-          >
-            <ArrowLeftIcon className="mr-2 h-4 w-4" />
-            Tilbake
-          </Button>
-        </div>
-
-        {/* Article title overlay */}
-        <div className="absolute bottom-0 left-0 right-0 p-8">
-          <div className="container mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-              className="max-w-4xl"
-            >
-              <h1 className="font-bebas text-bebas-2xl md:text-bebas-3xl lg:text-bebas-4xl text-white mb-4 leading-tight">
-                {article.headlines}
-              </h1>
-
-              <p className="text-xl text-gray-200 font-montserrat leading-relaxed max-w-2xl">
-                {article.lead}
-              </p>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Article Content */}
-      <section className="py-16">
+      {/* Blogglayout: overskrift → bilde → ingress → forfatter/dato → tekst */}
+      <section className="pt-24 md:pt-28 pb-16">
         <div className="container mx-auto px-4 md:px-6">
           <div className="max-w-4xl mx-auto">
+            {/* Tilbake */}
+            <Button
+              onClick={() => navigate("/nyheter")}
+              variant="ghost"
+              size="sm"
+              className="-ml-3 mb-6 font-montserrat font-semibold text-gray-600 hover:text-gray-900
+                        dark:text-gray-300 dark:hover:text-white"
+            >
+              <ArrowLeftIcon className="mr-2 h-4 w-4" />
+              Alle nyheter
+            </Button>
+
+            {/* Stor overskrift */}
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="font-bebas text-bebas-2xl md:text-bebas-3xl lg:text-bebas-4xl
+                        text-gray-900 dark:text-white leading-tight mb-8"
+            >
+              {article.headlines}
+            </motion.h1>
+
+            {/* Bilde */}
+            {article.img && (
+              <motion.figure
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                className="mb-8 overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800"
+              >
+                <img
+                  src={article.img}
+                  alt={article.headlines}
+                  className="w-full h-auto max-h-[75vh] object-cover"
+                />
+              </motion.figure>
+            )}
+
+            {/* Ingress */}
+            {article.lead && (
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.15 }}
+                className="font-montserrat text-xl md:text-2xl font-semibold leading-snug
+                          text-gray-900 dark:text-white mb-8"
+              >
+                {article.lead}
+              </motion.p>
+            )}
+
             {/* Article Meta */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
