@@ -43,7 +43,7 @@ export default function CtaSection() {
                        leading-[0.95] tracking-wide text-white mb-3"
             itemProp="name"
           >
-            Velkommen til<br />Urban Studios
+            Urban Studios
             <br />
             <span className="text-transparent bg-clip-text bg-hero-gradient
                              text-[clamp(1.6rem,6vw,2.4rem)]">
@@ -103,7 +103,7 @@ export default function CtaSection() {
             className="font-bebas text-[clamp(3rem,6vw,5.5rem)] uppercase
                        leading-[0.95] tracking-wide text-white mb-3"
           >
-            Velkommen til Urban Studios
+            Urban Studios
             <br />
             <span className="text-transparent bg-clip-text bg-hero-gradient
                              text-[clamp(2rem,4vw,3rem)]">
