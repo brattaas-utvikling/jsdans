@@ -60,8 +60,6 @@ const resetPrintableScheduleFit = () => {
   el.style.width = "";
 };
 
-// Alder og nivå på én linje, f.eks. "8-12 år · Nybegynner".
-// Verdier som allerede står i klassenavnet (f.eks. "Barnedans 3 - 6 år") utelates.
 const LEVEL_GUIDE = [
   { level: "Nivå 1", text: "nybegynner/litt øvet" },
   { level: "Nivå 2", text: "øvet" },
@@ -88,11 +86,22 @@ const LevelGuide = ({ className = "", forPrint = false }: { className?: string; 
 const normalizeForCompare = (value: string): string =>
   value.toLowerCase().replace(/[\s\-–—]/g, "");
 
-const getAgeLevel = (danceClass?: { name?: string; age?: string; level?: string }): string => {
+// Anbefalt alder og nivå på én linje, f.eks. "Anbefalt fra 5 år · Nybegynner".
+// Verdier som allerede står i klassenavnet (f.eks. "Barnedans 3 - 6 år") utelates.
+// Aldersfelt uten tall (f.eks. "(lukket)") er ikke en alder og vises uten etikett.
+const getAgeLevel = (
+  danceClass?: { name?: string; age?: string; level?: string },
+  ageLabel = "Anbefalt",
+): string => {
   const name = normalizeForCompare(danceClass?.name ?? "");
-  return [danceClass?.age, danceClass?.level]
-    .map((v) => v?.trim())
-    .filter((v): v is string => !!v && !name.includes(normalizeForCompare(v)))
+  const isNew = (v?: string): v is string => !!v && !name.includes(normalizeForCompare(v));
+  const age = danceClass?.age?.trim();
+  const level = danceClass?.level?.trim();
+  return [
+    isNew(age) ? (/\d/.test(age) ? `${ageLabel} ${age}` : age) : null,
+    isNew(level) ? level : null,
+  ]
+    .filter(Boolean)
     .join(" · ");
 };
 
@@ -290,7 +299,7 @@ export default function SchedualPage() {
 
         {getAgeLevel(schedule.dance_class) && (
           <div className="text-[10px] font-medium mb-0.5 truncate leading-tight">
-            {getAgeLevel(schedule.dance_class)}
+            {getAgeLevel(schedule.dance_class, isDesktop ? "Anbefalt" : "Anbefalt alder:")}
           </div>
         )}
 
@@ -645,23 +654,16 @@ export default function SchedualPage() {
             <p className="text-lg text-gray-600 dark:text-gray-300 font-montserrat leading-relaxed">
               Se når dine favorittklasser går og finn den perfekte tiden for deg.
             </p>
+            <p className="mt-4 text-base text-gray-600 dark:text-gray-300 font-montserrat leading-relaxed">
+              <span className="font-semibold text-gray-900 dark:text-white">NB!</span> Alle våre
+              klasser har veiledende alder; elever holdes ikke tilbake men flyttes opp når de er
+              klare. Snakk med din instruktør eller ledelsen i studio hvis du ønsker veiledning, vi
+              er tilgjengelige i Spond.
+            </p>
             <p className="mt-4 text-lg text-gray-600 dark:text-gray-300 font-montserrat leading-relaxed">
               Når du er påmeldt kan du finne oss i spond:{" "}
               <span className="text-magenta-500 font-semibold">COGZO</span>
             </p>
-            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 font-montserrat italic">
-              Trykk på en time i timeplanen for å se mer informasjon om kurset
-            </p>
-            <div className="mt-5 flex justify-center">
-              <Button
-                onClick={handleDownloadTimeplan}
-                disabled={isPrinting}
-                className="min-h-[44px] rounded-full bg-brand-500 hover:bg-brand-600 px-6 font-montserrat text-sm font-medium text-white transition-colors disabled:opacity-50"
-              >
-                <Printer className="mr-2 h-4 w-4" aria-hidden="true" />
-                {isPrinting ? "Forbereder..." : "Last ned / skriv ut timeplan (PDF)"}
-              </Button>
-            </div>
           </motion.div>
         </div>
       </section>
@@ -887,12 +889,25 @@ export default function SchedualPage() {
           </motion.div>
         </div>
 
-        {/* Nivåforklaring */}
+        {/* Tips, utskrift og nivåforklaring */}
         <div>
+          <p className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400 font-montserrat italic">
+            Trykk på en time i timeplanen for å se mer informasjon om kurset
+          </p>
+          <div className="mt-5 flex justify-center">
+            <Button
+              onClick={handleDownloadTimeplan}
+              disabled={isPrinting}
+              className="min-h-[44px] rounded-full bg-brand-500 hover:bg-brand-600 px-6 font-montserrat text-sm font-medium text-white transition-colors disabled:opacity-50"
+            >
+              <Printer className="mr-2 h-4 w-4" aria-hidden="true" />
+              {isPrinting ? "Forbereder..." : "Last ned / skriv ut timeplan (PDF)"}
+            </Button>
+          </div>
           <LevelGuide className="mt-6" />
 
           <div className="text-center mt-4 text-gray-500 dark:text-gray-400 font-montserrat text-xs">
-            Timeplanen er sist oppdatert 1. desember 2026. Forbehold om endringer.
+            Timeplanen er sist oppdatert 16. desember 2026. Forbehold om endringer.
           </div>
         </div>
       </section>
@@ -1000,7 +1015,7 @@ export default function SchedualPage() {
                       <Users className="h-4 w-4 text-brand-500 flex-shrink-0" />
                       <div className="min-w-0">
                         <div className="font-montserrat font-semibold text-gray-900 dark:text-white text-sm">
-                          Alder
+                          Anbefalt alder
                         </div>
                         <div className="text-xs text-gray-600 dark:text-gray-300 font-montserrat">
                           {selectedSchedule.dance_class.age}
