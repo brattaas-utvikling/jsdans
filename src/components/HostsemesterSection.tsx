@@ -34,64 +34,6 @@ export function HostsemesterSection() {
     <div className="overflow-hidden">
 
       {/* ══════════════════════════════════════════════════════════
-          SEKSJON 3 — ELEVFORESTILLING
-      ══════════════════════════════════════════════════════════ */}
-      <section
-        aria-labelledby="forestilling-heading"
-        className="relative overflow-hidden bg-brand-500 py-16 md:py-20"
-      >
-        <p
-          aria-hidden="true"
-          className="pointer-events-none select-none
-                     absolute -bottom-4 -right-4
-                     font-bebas text-[clamp(5rem,18vw,10rem)] uppercase
-                     leading-none text-white/10 whitespace-nowrap"
-        >
-          12. DES
-        </p>
-
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="relative z-10 flex flex-col gap-5 max-w-2xl">
-            <motion.p
-              {...fadeUp(0.05)}
-              className="font-montserrat text-[10px] font-bold uppercase
-                         tracking-[3px] text-white/60"
-            >
-              Semesteravslutning
-            </motion.p>
-
-            <motion.h2
-              {...fadeUp(0.12)}
-              id="forestilling-heading"
-              className="font-bebas text-[clamp(2.4rem,7vw,4rem)] uppercase
-                         leading-tight tracking-wide text-white"
-            >
-              Elevforestilling i Rådhusteateret
-            </motion.h2>
-
-            <motion.p
-              {...fadeUp(0.18)}
-              className="font-montserrat text-sm leading-relaxed text-white/80 max-w-lg"
-            >
-              Her viser vi frem det vi har jobbet med gjennom semesteret, et
-              høydepunkt for store og små!
-            </motion.p>
-
-            <motion.div {...fadeUp(0.24)}>
-              <span
-                className="inline-flex items-center gap-3
-                           rounded bg-black/20 px-5 py-3
-                           font-montserrat text-sm font-bold text-white"
-              >
-                <Calendar size={16} aria-hidden="true" />
-                Lørdag 12. desember kl.&nbsp;16
-              </span>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════
           SEKSJON 1 — NYTT ÅR
       ══════════════════════════════════════════════════════════ */}
       <section
@@ -132,9 +74,9 @@ export function HostsemesterSection() {
                              font-bebas text-sm tracking-widest text-white uppercase leading-tight
                              shadow-xl rotate-[4deg]"
                 >
-                  Høst
+                  Vår
                   <br />
-                  2026
+                  2027
                 </div>
               </div>
             </div>
@@ -157,7 +99,7 @@ export function HostsemesterSection() {
                 className="font-montserrat text-[10px] font-bold uppercase
                            tracking-[4px] text-brand-500"
               >
-                Høstsemester 2026
+                Vårsemester 2027
               </motion.p>
 
               <motion.h2
@@ -184,7 +126,7 @@ export function HostsemesterSection() {
                              rounded bg-magenta-500 px-4 py-2
                              font-montserrat text-xs font-bold text-white"
                 >
-                  Oppstart mandag 24. august
+                  Oppstart mandag 11. januar 2027
                 </span>
               </motion.div>
 
@@ -273,7 +215,7 @@ export function HostsemesterSection() {
                 className="font-montserrat text-[10px] font-bold uppercase
                            tracking-[3px] text-gray-400 dark:text-gray-500"
               >
-                Uke 35 og 36
+                Uke 2 og 3
               </motion.p>
 
               <motion.h2
@@ -293,10 +235,10 @@ export function HostsemesterSection() {
                 className="font-montserrat text-sm leading-relaxed
                            text-gray-500 dark:text-gray-400 max-w-sm"
               >
-                Er du ikke sikker på hvilke klasser som passer deg? I uke 35 og 36
-                kan du prøve forskjellige klasser før du bestemmer deg, helt uten
-                forpliktelser. Registrer deg for prøvetime, eller send oss en
-                melding hvis du ønsker veiledning.
+                I uke 2 og 3 kan nye elever prøve våre klasser, helt uten
+                forpliktelser.* Det er også en gylden mulighet for gamle elever som
+                ønsker å prøve nye klasser! Registrer deg for prøvetime, eller send oss
+                en melding hvis du ønsker veiledning.
               </motion.p>
 
               <motion.div {...fadeUp(0.28)} className="flex flex-wrap gap-3">
@@ -339,7 +281,7 @@ export function HostsemesterSection() {
                 className="font-montserrat text-xs leading-relaxed
                            text-gray-400 dark:text-gray-500"
               >
-                * Prøvetimer gjelder nye elever. Ved å delta på prøvetime aksepterer du våre{" "}
+                * Ved å delta på prøvetimer aksepterer du våre{" "}
                 <a
                   href={BETINGELSER_URL}
                   className="underline underline-offset-2
@@ -347,12 +289,70 @@ export function HostsemesterSection() {
                              hover:text-gray-900 dark:hover:text-white
                              transition-colors duration-150"
                 >
-                  betingelser.
+                  betingelser
                 </a>
                 .
               </motion.p>
 
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+          SEKSJON 3 — ELEVFORESTILLING
+      ══════════════════════════════════════════════════════════ */}
+      <section
+        aria-labelledby="forestilling-heading"
+        className="relative overflow-hidden bg-brand-500 py-16 md:py-20"
+      >
+        <p
+          aria-hidden="true"
+          className="pointer-events-none select-none
+                     absolute -bottom-4 -right-4
+                     font-bebas text-[clamp(5rem,18vw,10rem)] uppercase
+                     leading-none text-white/10 whitespace-nowrap"
+        >
+          22. MAI
+        </p>
+
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="relative z-10 flex flex-col gap-5 max-w-2xl">
+            <motion.p
+              {...fadeUp(0.05)}
+              className="font-montserrat text-[10px] font-bold uppercase
+                         tracking-[3px] text-white/60"
+            >
+              Semesteravslutning
+            </motion.p>
+
+            <motion.h2
+              {...fadeUp(0.12)}
+              id="forestilling-heading"
+              className="font-bebas text-[clamp(2.4rem,7vw,4rem)] uppercase
+                         leading-tight tracking-wide text-white"
+            >
+              Elevforestilling i Rådhusteateret
+            </motion.h2>
+
+            <motion.p
+              {...fadeUp(0.18)}
+              className="font-montserrat text-sm leading-relaxed text-white/80 max-w-lg"
+            >
+              Her viser vi frem det vi har jobbet med gjennom semesteret, et
+              høydepunkt for store og små!
+            </motion.p>
+
+            <motion.div {...fadeUp(0.24)}>
+              <span
+                className="inline-flex items-center gap-3
+                           rounded bg-black/20 px-5 py-3
+                           font-montserrat text-sm font-bold text-white"
+              >
+                <Calendar size={16} aria-hidden="true" />
+                Lørdag 22. mai
+              </span>
+            </motion.div>
           </div>
         </div>
       </section>

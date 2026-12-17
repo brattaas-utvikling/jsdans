@@ -86,22 +86,13 @@ const LevelGuide = ({ className = "", forPrint = false }: { className?: string; 
 const normalizeForCompare = (value: string): string =>
   value.toLowerCase().replace(/[\s\-–—]/g, "");
 
-// Anbefalt alder og nivå på én linje, f.eks. "Anbefalt fra 5 år · Nybegynner".
+// Alder og nivå på én linje, f.eks. "8-12 år · Nybegynner".
 // Verdier som allerede står i klassenavnet (f.eks. "Barnedans 3 - 6 år") utelates.
-// Aldersfelt uten tall (f.eks. "(lukket)") er ikke en alder og vises uten etikett.
-const getAgeLevel = (
-  danceClass?: { name?: string; age?: string; level?: string },
-  ageLabel = "Anbefalt",
-): string => {
+const getAgeLevel = (danceClass?: { name?: string; age?: string; level?: string }): string => {
   const name = normalizeForCompare(danceClass?.name ?? "");
-  const isNew = (v?: string): v is string => !!v && !name.includes(normalizeForCompare(v));
-  const age = danceClass?.age?.trim();
-  const level = danceClass?.level?.trim();
-  return [
-    isNew(age) ? (/\d/.test(age) ? `${ageLabel} ${age}` : age) : null,
-    isNew(level) ? level : null,
-  ]
-    .filter(Boolean)
+  return [danceClass?.age, danceClass?.level]
+    .map((v) => v?.trim())
+    .filter((v): v is string => !!v && !name.includes(normalizeForCompare(v)))
     .join(" · ");
 };
 
@@ -299,7 +290,7 @@ export default function SchedualPage() {
 
         {getAgeLevel(schedule.dance_class) && (
           <div className="text-[10px] font-medium mb-0.5 truncate leading-tight">
-            {getAgeLevel(schedule.dance_class, isDesktop ? "Anbefalt" : "Anbefalt alder:")}
+            {getAgeLevel(schedule.dance_class)}
           </div>
         )}
 
@@ -1015,7 +1006,7 @@ export default function SchedualPage() {
                       <Users className="h-4 w-4 text-brand-500 flex-shrink-0" />
                       <div className="min-w-0">
                         <div className="font-montserrat font-semibold text-gray-900 dark:text-white text-sm">
-                          Anbefalt alder
+                          Alder
                         </div>
                         <div className="text-xs text-gray-600 dark:text-gray-300 font-montserrat">
                           {selectedSchedule.dance_class.age}
