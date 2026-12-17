@@ -305,7 +305,9 @@ export default function ClassCard({
   };
 
   const getColorClasses = (colorName: string): ColorClasses => {
-    const key = colorName.toLowerCase() as ColorName;
+    const name = colorName.trim().toLowerCase();
+    // «grey» (britisk stavemåte) brukes i databasen
+    const key = (name === "grey" ? "gray" : name) as ColorName;
     return colorMap[key] || colorMap["purple"];
   };
 
@@ -343,7 +345,7 @@ export default function ClassCard({
             </div>
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-brand-500" />
-              <span className="font-montserrat">Anbefalt alder: {age}</span>
+              <span className="font-montserrat">Alder: {age}</span>
             </div>
             <div className="mt-3">
               <div className="flex items-center gap-2 text-sm">
@@ -357,7 +359,7 @@ export default function ClassCard({
                   <span
                     className={`${colors.text} font-montserrat font-semibold`}
                   >
-                    {schedule[0]?.day || "Uke 35 2025"}
+                    {schedule[0]?.day || "Dag kommer"}
                   </span>
                 </div>
                 <div className="flex items-center gap-1 mt-1">
@@ -424,7 +426,7 @@ export default function ClassCard({
                 <Users className="h-4 sm:h-5 w-4 sm:w-5 text-brand-500 flex-shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="font-montserrat font-semibold text-gray-900 dark:text-white text-sm sm:text-base">
-                    Anbefalt alder
+                    Alder
                   </div>
                   <div className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 font-montserrat">
                     {age}
