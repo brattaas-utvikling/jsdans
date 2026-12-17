@@ -305,7 +305,9 @@ export default function ClassCard({
   };
 
   const getColorClasses = (colorName: string): ColorClasses => {
-    const key = colorName.toLowerCase() as ColorName;
+    const name = colorName.trim().toLowerCase();
+    // «grey» (britisk stavemåte) brukes i databasen
+    const key = (name === "grey" ? "gray" : name) as ColorName;
     return colorMap[key] || colorMap["purple"];
   };
 

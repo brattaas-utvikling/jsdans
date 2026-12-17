@@ -361,3 +361,130 @@ export const THEMES = {
 export const getThemeColors = (theme: keyof typeof THEMES) => {
   return THEMES[theme] || THEMES.Hiphop;
 };
+
+// Farger fra feltet «color» i databasen (samme navn som kurssiden bruker).
+// Skrevet ut i sin helhet så Tailwind tar med klassene.
+const DB_COLORS: Record<string, (typeof THEMES)[keyof typeof THEMES]> = {
+  red: {
+    color: "bg-red-50 dark:bg-red-700",
+    textColor: "text-red-800 dark:text-red-200",
+    borderColor: "border-red-200 dark:border-red-800",
+  },
+  orange: {
+    color: "bg-orange-50 dark:bg-orange-700",
+    textColor: "text-orange-800 dark:text-orange-200",
+    borderColor: "border-orange-200 dark:border-orange-800",
+  },
+  amber: {
+    color: "bg-amber-50 dark:bg-amber-700",
+    textColor: "text-amber-800 dark:text-amber-200",
+    borderColor: "border-amber-200 dark:border-amber-800",
+  },
+  yellow: {
+    color: "bg-yellow-50 dark:bg-yellow-700",
+    textColor: "text-yellow-800 dark:text-yellow-200",
+    borderColor: "border-yellow-200 dark:border-yellow-800",
+  },
+  lime: {
+    color: "bg-lime-50 dark:bg-lime-700",
+    textColor: "text-lime-800 dark:text-lime-200",
+    borderColor: "border-lime-200 dark:border-lime-800",
+  },
+  green: {
+    color: "bg-green-50 dark:bg-green-700",
+    textColor: "text-green-800 dark:text-green-200",
+    borderColor: "border-green-200 dark:border-green-800",
+  },
+  emerald: {
+    color: "bg-emerald-50 dark:bg-emerald-700",
+    textColor: "text-emerald-800 dark:text-emerald-200",
+    borderColor: "border-emerald-200 dark:border-emerald-800",
+  },
+  teal: {
+    color: "bg-teal-50 dark:bg-teal-700",
+    textColor: "text-teal-800 dark:text-teal-200",
+    borderColor: "border-teal-200 dark:border-teal-800",
+  },
+  cyan: {
+    color: "bg-cyan-50 dark:bg-cyan-700",
+    textColor: "text-cyan-800 dark:text-cyan-200",
+    borderColor: "border-cyan-200 dark:border-cyan-800",
+  },
+  sky: {
+    color: "bg-sky-50 dark:bg-sky-700",
+    textColor: "text-sky-800 dark:text-sky-200",
+    borderColor: "border-sky-200 dark:border-sky-800",
+  },
+  blue: {
+    color: "bg-blue-50 dark:bg-blue-700",
+    textColor: "text-blue-800 dark:text-blue-200",
+    borderColor: "border-blue-200 dark:border-blue-800",
+  },
+  indigo: {
+    color: "bg-indigo-50 dark:bg-indigo-700",
+    textColor: "text-indigo-800 dark:text-indigo-200",
+    borderColor: "border-indigo-200 dark:border-indigo-800",
+  },
+  violet: {
+    color: "bg-violet-50 dark:bg-violet-700",
+    textColor: "text-violet-800 dark:text-violet-200",
+    borderColor: "border-violet-200 dark:border-violet-800",
+  },
+  purple: {
+    color: "bg-purple-50 dark:bg-purple-700",
+    textColor: "text-purple-800 dark:text-purple-200",
+    borderColor: "border-purple-200 dark:border-purple-800",
+  },
+  fuchsia: {
+    color: "bg-fuchsia-50 dark:bg-fuchsia-700",
+    textColor: "text-fuchsia-800 dark:text-fuchsia-200",
+    borderColor: "border-fuchsia-200 dark:border-fuchsia-800",
+  },
+  pink: {
+    color: "bg-pink-50 dark:bg-pink-700",
+    textColor: "text-pink-800 dark:text-pink-200",
+    borderColor: "border-pink-200 dark:border-pink-800",
+  },
+  rose: {
+    color: "bg-rose-50 dark:bg-rose-700",
+    textColor: "text-rose-800 dark:text-rose-200",
+    borderColor: "border-rose-200 dark:border-rose-800",
+  },
+  slate: {
+    color: "bg-slate-50 dark:bg-slate-700",
+    textColor: "text-slate-800 dark:text-slate-200",
+    borderColor: "border-slate-200 dark:border-slate-800",
+  },
+  gray: {
+    color: "bg-gray-50 dark:bg-gray-700",
+    textColor: "text-gray-800 dark:text-gray-200",
+    borderColor: "border-gray-200 dark:border-gray-800",
+  },
+  zinc: {
+    color: "bg-zinc-50 dark:bg-zinc-700",
+    textColor: "text-zinc-800 dark:text-zinc-200",
+    borderColor: "border-zinc-200 dark:border-zinc-800",
+  },
+  neutral: {
+    color: "bg-neutral-50 dark:bg-neutral-700",
+    textColor: "text-neutral-800 dark:text-neutral-200",
+    borderColor: "border-neutral-200 dark:border-neutral-800",
+  },
+  stone: {
+    color: "bg-stone-50 dark:bg-stone-700",
+    textColor: "text-stone-800 dark:text-stone-200",
+    borderColor: "border-stone-200 dark:border-stone-800",
+  },
+};
+
+/**
+ * Farger for et kurs i timeplanen. Bruker fargen fra databasen, slik kurssiden gjør,
+ * og faller tilbake på tema ut fra kursnavnet hvis fargen mangler eller er ukjent.
+ */
+export const getClassColors = (danceClass: DanceClass) => {
+  const name = danceClass.color?.trim().toLowerCase() ?? "";
+  // «grey» (britisk stavemåte) brukes i databasen
+  const dbColor = DB_COLORS[name === "grey" ? "gray" : name];
+  if (dbColor) return dbColor;
+  return getThemeColors(getThemeFromClass(danceClass) as keyof typeof THEMES);
+};

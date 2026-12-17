@@ -8,7 +8,7 @@ import {
   fetchSchedulesWithClasses,
   getThemeFromClass,
   getScheduleDuration,
-  getThemeColors,
+  getClassColors,
   getSpecialNote,
   getInlineSpecialNote,
   STUDIO_ROOMS,
@@ -231,8 +231,7 @@ export default function SchedualPage() {
     if (!schedule) return null;
 
     const duration = getScheduleDuration(schedule);
-    const theme = getThemeFromClass(schedule.dance_class);
-    const themeColors = getThemeColors(theme as keyof typeof THEMES);
+    const themeColors = getClassColors(schedule.dance_class);
 
     const instructor = schedule.substitute_instructor || schedule.dance_class?.instructor;
 
@@ -353,8 +352,7 @@ export default function SchedualPage() {
       if (!schedule) return null;
 
       const duration = getScheduleDuration(schedule);
-      const theme = getThemeFromClass(schedule.dance_class);
-      const themeColors = getThemeColors(theme as keyof typeof THEMES);
+      const themeColors = getClassColors(schedule.dance_class);
       const instructor = schedule.substitute_instructor || schedule.dance_class?.instructor;
 
       // special_notes i utskriften
@@ -415,7 +413,7 @@ export default function SchedualPage() {
         className="hidden print:block bg-white border border-gray-200 overflow-hidden"
       >
         <div className="bg-brand-50 py-2 border-b border-brand-200">
-          <h3 className="font-bebas text-lg font-semibold text-center text-gray-900">
+          <h3 className="font-bebas text-lg font-normal text-center text-gray-900">
             Urban Studios - Timeplan vår 2027
           </h3>
         </div>
@@ -789,7 +787,7 @@ export default function SchedualPage() {
             {/* Mobile view */}
             <div className="lg:hidden">
               <div className="bg-brand-50 dark:bg-brand-900/20 p-3 border-b border-brand-200 dark:border-brand-700">
-                <h3 className="font-bebas text-bebas-base font-semibold text-center text-gray-900 dark:text-white">
+                <h3 className="font-bebas text-bebas-base font-normal text-center text-gray-900 dark:text-white">
                   {selectedRoom} - {selectedDay}
                 </h3>
               </div>
@@ -818,7 +816,7 @@ export default function SchedualPage() {
             {/* Desktop view */}
             <div className="hidden lg:block">
               <div className="bg-brand-50 dark:bg-brand-900/20 p-4 border-b border-brand-200 dark:border-brand-700">
-                <h3 className="font-bebas text-bebas-base font-semibold text-center text-gray-900 dark:text-white">
+                <h3 className="font-bebas text-bebas-base font-normal text-center text-gray-900 dark:text-white">
                   Timeplan -{" "}
                   {selectedRooms.length > 0 ? selectedRooms.join(" og ") : "Ingen saler valgt"}
                 </h3>
@@ -944,8 +942,7 @@ export default function SchedualPage() {
       >
         {selectedSchedule &&
           (() => {
-            const theme = getThemeFromClass(selectedSchedule.dance_class);
-            const themeColors = getThemeColors(theme as keyof typeof THEMES);
+            const themeColors = getClassColors(selectedSchedule.dance_class);
             const instructor =
               selectedSchedule.substitute_instructor || selectedSchedule.dance_class?.instructor;
             const isFull =
