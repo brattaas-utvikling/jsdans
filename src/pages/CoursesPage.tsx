@@ -124,7 +124,7 @@ export default function CoursesPage() {
   // Function to format schedule data for ClassCard
   const formatScheduleForCard = (courseSchedules: ScheduleWithClass[]) => {
     if (!courseSchedules || courseSchedules.length === 0) {
-      return [{ day: "September 2025", time: "Tidspunkt kommer" }];
+      return [{ day: "Dag kommer", time: "Tidspunkt kommer" }];
     }
 
     return courseSchedules.map(schedule => ({

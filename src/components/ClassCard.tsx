@@ -357,7 +357,7 @@ export default function ClassCard({
                   <span
                     className={`${colors.text} font-montserrat font-semibold`}
                   >
-                    {schedule[0]?.day || "Uke 35 2025"}
+                    {schedule[0]?.day || "Dag kommer"}
                   </span>
                 </div>
                 <div className="flex items-center gap-1 mt-1">

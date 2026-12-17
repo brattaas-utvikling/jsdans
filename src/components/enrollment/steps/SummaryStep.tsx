@@ -112,7 +112,7 @@ export default function SummaryStep() {
 
   const showMissingBox = missingItems.length > 0
 
-  const seasonLabel = "Høsten 2026"
+  const seasonLabel = "Våren 2027"
 
   return (
     <div className="px-2 py-4 md:p-12">

@@ -15,6 +15,9 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 
+// Sommerkurs vises på prissiden bare når det er et aktivt sommerkurs
+const VIS_SOMMERKURS = false;
+
 // ── Hardkodede sommerkurs-priser (5 uker) ──────────────────
 const SOMMERKURS_PRISER = [
   { navn: "1 klasse 45 min (5 uker)",              pris: "440 kr" },
@@ -322,6 +325,8 @@ export default function PricingPage() {
                 })}
               </div>
 
+              {VIS_SOMMERKURS && (
+                <>
               {/* ── Separator: skille mellom semester og sommerkurs ── */}
               <div className="relative">
                 {/* Tynn linje øverst */}
@@ -372,6 +377,8 @@ export default function PricingPage() {
                   </motion.div>
                 ))}
               </div>
+                </>
+              )}
 
               {/* Footer */}
               <div className="bg-gray-50/50 dark:bg-gray-800/30 px-6 py-4 border-t border-gray-100/50 dark:border-gray-700/30">
